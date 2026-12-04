@@ -1,0 +1,31 @@
+name: Build Windows EXE
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile legal_ai.exe
+        shell: bash
+        run: g++ -O2 -std=c++17 -static -o legal_ai.exe legal_ai.cpp
+
+      - name: Save the EXE as a downloadable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: legal_ai
+          path: legal_ai.exe
+
+      - name: Attach the EXE to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: legal_ai.exe
